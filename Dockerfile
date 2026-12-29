@@ -10,5 +10,5 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 # Port
 EXPOSE 8000
-# Command
-CMD ["uvicorn", "Backend.main:app", "--host", "0.0.0.0", "--port", "8000"]3
+# Command (uses Railway/Render $PORT if set, otherwise 8000)
+CMD ["sh", "-c", "uvicorn Backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]3
