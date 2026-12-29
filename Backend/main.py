@@ -1,5 +1,6 @@
 from io import BytesIO
 from pathlib import Path
+import urllib.request
 
 import torch
 import torch.nn as nn
@@ -14,6 +15,11 @@ BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_FILE = BASE_DIR.parent / "Frontend" / "index.html"
 TUMOR_MODEL_PATH = BASE_DIR / "weights" / "brain_tumor_vgg16.pth"
 GRADE_MODEL_PATH = BASE_DIR / "weights" / "brats_vgg16_grade.pth"
+
+MODEL_URLS = {
+    TUMOR_MODEL_PATH: "https://github.com/Mrgamer12340/Brain-Tumor/releases/download/v1.0/brain_tumor_vgg16.pth",
+    GRADE_MODEL_PATH: "https://github.com/Mrgamer12340/Brain-Tumor/releases/download/v1.0/brats_vgg16_grade.pth",
+}
 
 # 2. Class names (must match training order)
 TUMOR_CLASSES = ["Glioma", "Meningioma", "No Tumor", "Pituitary"]
@@ -34,6 +40,12 @@ preprocess = transforms.Compose([
 
 # 4. Build empty VGG16 structure and fill it with your saved .pth weights
 def load_model(weights_path: Path, num_classes: int):
+    # Download from GitHub Releases if the .pth file is not on disk yet
+    if not weights_path.exists():
+        weights_path.parent.mkdir(parents=True, exist_ok=True)
+        print(f"Downloading {weights_path.name} from GitHub Releases...")
+        urllib.request.urlretrieve(MODEL_URLS[weights_path], weights_path)
+
     # Step A: create empty VGG16 layers (no training, no internet download)
     model = models.vgg16(weights=None)
     model.classifier = nn.Sequential(
